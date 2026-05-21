@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; flex-wrap:wrap; gap:1rem;">
+    <div>
+        <h1 style="font-family:'Space Grotesk'; font-size:2rem;">Welcome, <span class="gradient-title">{{ current_user.name }}</span></h1>
+        <p style="color:var(--text-secondary); font-size:0.95rem;">Monitor your recruitment metrics and mock evaluations.</p>
+    </div>
+    
+    <div style="display:flex; gap:10px;">
+        <a href="{{ url_for('resume.upload') }}" class="btn-cyber"><i class="fa-solid fa-file-circle-plus"></i> Upload New Resume</a>
+        <a href="{{ url_for('interview.index') }}" class="btn-cyber-secondary"><i class="fa-solid fa-comments"></i> Start Mock Session</a>
+    </div>
+</div>
+
+<!-- Grid displaying Summary Cards -->
+<div class="dashboard-grid">
+    <!-- Resume Score Card -->
+    <div class="glass-panel stat-card">
+        <div class="stat-info">
+            <span style="font-size:0.875rem; color:var(--text-secondary); font-weight:500;">ATS Compatibility</span>
+            <span class="stat-value">{% if resume_score %}{{ resume_score }}{% else %}--{% endif %}<span style="font-size:1.1rem; color:var(--text-muted);">/100</span></span>
+            {% if latest_resume %}
+                <a href="{{ url_for('resume.analysis', resume_id=latest_resume.id) }}" style="font-size:0.75rem; color:var(--accent-cyan); text-decoration:none; margin-top:4px; display:inline-flex; align-items:center; gap:4px;">
+                    View breakdown <i class="fa-solid fa-arrow-right-long" style="font-size:0.7rem;"></i>
+                </a>
+            {% else %}
+                <span style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">No resume scanned</span>
+            {% endif %}
+        </div>
+        <div class="stat-icon" style="background:rgba(6,182,212,0.1); border-color:rgba(6,182,212,0.2); color:var(--accent-cyan);">
+            <i class="fa-solid fa-file-invoice"></i>
+        </div>
+    </div>
+    
+    <!-- Skills Extracted Card -->
+    <div class="glass-panel stat-card">
+        <div class="stat-info">
+            <span style="font-size:0.875rem; color:var(--text-secondary); font-weight:500;">Extracted Profiles</span>
+            <span class="stat-value">{{ skills_list|length }} <span style="font-size:1.1rem; color:var(--text-muted);">skills</span></span>
+            <span style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">Identified from resume</span>
+        </div>
+        <div class="stat-icon" style="background:rgba(168,85,247,0.1); border-color:rgba(168,85,247,0.2); color:var(--accent-purple);">
+            <i class="fa-solid fa-code-branch"></i>
+        </div>
+    </div>
+    
+    <!-- Interview Performance Card -->
+    <div class="glass-panel stat-card">
+        <div class="stat-info">
+            <span style="font-size:0.875rem; color:var(--text-secondary); font-weight:500;">Interview Avg Index</span>
+            <span class="stat-value">{% if interview_count %}{{ avg_interview_score }}%{% else %}--{% endif %}</span>
+            <span style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">Across {{ interview_count }} session(s)</span>
+        </div>
+        <div class="stat-icon" style="background:rgba(16,185,129,0.1); border-color:rgba(16,185,129,0.2); color:var(--accent-green);">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="charts-grid">
+    <div class="glass-panel" style="display:flex; flex-direction:column; gap:1.25rem;">
+        <h3 style="font-size:1.1rem; display:flex; align-items:center; gap:8px;">
+            <i class="fa-solid fa-chart-line" style="color:var(--primary);"></i> Performance Statistics
+        </h3>
+        <div style="display:flex; gap:15px; font-size:0.8rem; margin-bottom:-5px;">
+            <span style="display:flex; align-items:center; gap:6px;"><span style="display:inline-block; width:12px; height:12px; background:#6366f1; border-radius:3px;"></span> ATS Score</span>
+            <span style="display:flex; align-items:center; gap:6px;"><span style="display:inline-block; width:12px; height:12px; background:#06b6d4; border-radius:3px;"></span> Interview Index</span>
+        </div>
+        
+        <!-- Tabbed canvases -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; flex:1;">
+            <div class="chart-container">
+                <canvas id="resumeChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="interviewChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="glass-panel" style="display:flex; flex-direction:column; gap:1.25rem;">
+        <h3 style="font-size:1.1rem; display:flex; align-items:center; gap:8px;">
+            <i class="fa-solid fa-compass" style="color:var(--accent-purple)"></i> Skill Quadrant
+        </h3>
+        <div class="chart-container" style="height:220px;">
+            <canvas id="radarChart"></canvas>
+        </div>
+        <p style="font-size:0.75rem; text-align:center; color:var(--text-muted); line-height:1.4;">Breakdown scores showing competency of the latest interview.</p>
+    </div>
+</div>
+
+<!-- Bottom Section: Skills, Recommendations, and Activities -->
+<div style="display:grid; grid-template-columns:1.5fr 1fr; gap:1.5rem; margin-top:1.5rem;">
+    <!-- Left Column: Jobs and Skills -->
+    <div style="display:flex; flex-direction:column; gap:1.5rem;">
+        <!-- Extracted Skills badges -->
+        <div class="glass-panel">
+            <h3 style="font-size:1.1rem; margin-bottom:1rem; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-cubes" style="color:var(--accent-cyan);"></i> Extracted Core Skills
+            </h3>
+            {% if skills_list %}
+                <div class="skills-container">
+                    {% for skill in skills_list %}
+                        <span class="skill-badge"><i class="fa-solid fa-tag" style="font-size:0.75rem;"></i> {{ skill }}</span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color:var(--text-muted); font-size:0.9rem;">Upload a resume to extract your core skills database profiles.</p>
+            {% endif %}
+        </div>
+        
+        <!-- Job Recommendations -->
+        <div class="glass-panel">
+            <h3 style="font-size:1.1rem; margin-bottom:1rem; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-briefcase" style="color:var(--accent-green);"></i> Target Job Recommendations
+            </h3>
+            
+            {% if recommended_jobs %}
+                {% for job in recommended_jobs %}
+                    <div class="glass-panel rec-card">
+                        <div class="rec-header">
+                            <span style="font-weight:600; font-size:0.95rem;">{{ job.title }}</span>
+                            <span class="rec-match">{{ job.score }}% match</span>
+                        </div>
+                        <p class="rec-desc">{{ job.description }}</p>
+                        
+                        <div style="margin-top:10px; display:flex; flex-direction:column; gap:4px;">
+                            <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">Matched Skills:</span>
+                            <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                                {% for ms in job.matched_skills %}
+                                    <span style="font-size:0.7rem; background:rgba(16,185,129,0.1); color:var(--accent-green); border:1px solid rgba(16,185,129,0.2); padding:2px 6px; border-radius:4px;">{{ ms }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p style="color:var(--text-muted); font-size:0.9rem;">Please upload your resume to generate customized target job recommendation reports.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Right Column: Recent Activities feed -->
+    <div class="glass-panel" style="display:flex; flex-direction:column; gap:1.25rem;">
+        <h3 style="font-size:1.1rem; display:flex; align-items:center; gap:8px;">
+            <i class="fa-solid fa-hourglass-half" style="color:var(--accent-purple)"></i> Activity Logs
+        </h3>
+        
+        {% if recent_activity %}
+            <div class="timeline">
+                {% for act in recent_activity %}
+                    <div class="timeline-item">
+                        <div class="timeline-time">{{ act.time.strftime('%Y-%b-%d %H:%M') }}</div>
+                        <div class="timeline-title">{{ act.title }}</div>
+                        <div class="timeline-desc">{{ act.description }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color:var(--text-muted); font-size:0.9rem;">No activity log recorded in this session environment.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Initialize charts -->
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

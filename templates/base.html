@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Analyzer & Interview Prep</title>
+    
+    <!-- CDNs: FontAwesome Icons & Chart.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Local CSS Asset -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    
+    {% block extra_css %}{% endblock %}
+    
+    <style>
+        /* Small utilities to style error screens or inline alerts */
+        .error-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 60vh;
+            text-align: center;
+            gap: 1rem;
+        }
+        .error-code {
+            font-size: 6rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="toast-cyber {{ category }}">
+                        {% if category == 'success' %}
+                            <i class="fa-solid fa-circle-check" style="color:var(--accent-green)"></i>
+                        {% elif category == 'danger' %}
+                            <i class="fa-solid fa-circle-xmark" style="color:var(--accent-red)"></i>
+                        {% else %}
+                            <i class="fa-solid fa-circle-info" style="color:var(--accent-cyan)"></i>
+                        {% endif %}
+                        <div>{{ message }}</div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-brain" style="color: var(--accent-purple)"></i>
+                <span>CAREER.AI</span>
+            </div>
+            
+            <nav style="flex: 1;">
+                <ul class="nav-menu">
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item {% if request.path == url_for('dashboard.index') %}active{% endif %}">
+                            <a href="{{ url_for('dashboard.index') }}">
+                                <i class="fa-solid fa-chart-line"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item {% if request.path == url_for('resume.upload') %}active{% endif %}">
+                            <a href="{{ url_for('resume.upload') }}">
+                                <i class="fa-solid fa-file-arrow-up"></i>
+                                <span>Upload Resume</span>
+                            </a>
+                        </li>
+                        <li class="nav-item {% if request.path == url_for('interview.index') %}active{% endif %}">
+                            <a href="{{ url_for('interview.index') }}">
+                                <i class="fa-solid fa-comments"></i>
+                                <span>Mock Interview</span>
+                            </a>
+                        </li>
+                        <li class="nav-item {% if request.path == url_for('profile.index') %}active{% endif %}">
+                            <a href="{{ url_for('profile.index') }}">
+                                <i class="fa-solid fa-user-gear"></i>
+                                <span>My Profile</span>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item {% if request.path == url_for('landing') %}active{% endif %}">
+                            <a href="{{ url_for('landing') }}">
+                                <i class="fa-solid fa-house"></i>
+                                <span>Home</span>
+                            </a>
+                        </li>
+                        <li class="nav-item {% if request.path == url_for('auth.login') %}active{% endif %}">
+                            <a href="{{ url_for('auth.login') }}">
+                                <i class="fa-solid fa-right-to-bracket"></i>
+                                <span>Login</span>
+                            </a>
+                        </li>
+                        <li class="nav-item {% if request.path == url_for('auth.register') %}active{% endif %}">
+                            <a href="{{ url_for('auth.register') }}">
+                                <i class="fa-solid fa-user-plus"></i>
+                                <span>Register</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            
+            <!-- Bottom Sidebar controls -->
+            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-color); padding-top:1.5rem;">
+                {% if current_user.is_authenticated %}
+                    <div style="font-size:0.85rem; color:var(--text-secondary); display:flex; flex-direction:column;">
+                        <span style="font-weight:600; color:var(--text-primary);">{{ current_user.name }}</span>
+                        <span style="font-size:0.75rem; color:var(--text-muted);">{{ current_user.email }}</span>
+                    </div>
+                    <a href="{{ url_for('auth.logout') }}" title="Logout" style="color:var(--text-muted); font-size:1.1rem; transition:var(--transition-smooth);"><i class="fa-solid fa-power-off"></i></a>
+                {% else %}
+                    <span style="font-size:0.8rem; color:var(--text-muted);">© 2026 Career.AI</span>
+                {% endif %}
+                <button id="theme-toggle" style="background:none; border:none; color:var(--text-secondary); font-size:1.2rem; cursor:pointer; outline:none; transition:var(--transition-smooth);"></button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="main-content">
+            <!-- Mobile Navigation Toggle Header -->
+            <header style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem;" class="mobile-only-header">
+                <button id="sidebar-toggle" style="background:none; border:none; color:var(--text-primary); font-size:1.5rem; cursor:pointer;">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div style="font-size:1.2rem; font-weight:700; font-family:'Space Grotesk'; background:var(--primary-gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">CAREER.AI</div>
+                <div></div>
+            </header>
+
+            {% block content %}
+                <!-- Error Block Fallback -->
+                {% if error_code %}
+                    <div class="error-container">
+                        <div class="error-code">{{ error_code }}</div>
+                        <h2 style="font-family:'Space Grotesk'; font-size:1.5rem;">{{ error_message }}</h2>
+                        <p style="color:var(--text-secondary); max-width:400px; margin-bottom:1rem;">The server encountered an obstacle in this coordinate sector.</p>
+                        <a href="{{ url_for('landing') }}" class="btn-cyber"><i class="fa-solid fa-arrow-left"></i> Return Home</a>
+                    </div>
+                {% endif %}
+            {% endblock %}
+        </main>
+    </div>
+
+    <!-- Core Local JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/interview.css') }}">
+<style>
+    /* AJAX Loader Screen styling */
+    .loader-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(6, 9, 19, 0.85);
+        backdrop-filter: blur(10px);
+        z-index: 10000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    
+    .spinner-cyber {
+        width: 60px;
+        height: 60px;
+        border: 4px solid rgba(168, 85, 247, 0.1);
+        border-top-color: var(--accent-purple);
+        border-right-color: var(--accent-cyan);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; width: 100%; display:flex; flex-direction:column; gap:1.5rem;">
+    <!-- Active Headers -->
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+        <div>
+            <span style="font-size:0.8rem; background:rgba(99,102,241,0.15); color:var(--primary); padding:3px 10px; border-radius:12px; font-weight:600; text-transform:uppercase;">
+                {{ interview_type }} Focus
+            </span>
+            <h1 style="font-family:'Space Grotesk'; font-size:1.5rem; margin-top:6px;">
+                Question <span id="question-number">{{ current_num }}</span> of {{ total_num }}
+            </h1>
+        </div>
+        
+        <!-- Timer countdown -->
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; width:150px;">
+            <div class="timer-container">
+                <i class="fa-regular fa-clock"></i>
+                <span id="timer-text">1:30</span>
+            </div>
+            <div class="timer-bar">
+                <div id="timer-progress" class="timer-progress"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Terminal Simulator workspace -->
+    <div class="terminal-container">
+        <div class="terminal-header">
+            <div class="terminal-controls">
+                <span class="terminal-dot red"></span>
+                <span class="terminal-dot yellow"></span>
+                <span class="terminal-dot green"></span>
+            </div>
+            <span class="terminal-title">CAREER.AI TERMINAL V1.0</span>
+            <div></div>
+        </div>
+        
+        <div class="terminal-body">
+            <!-- Question prompt -->
+            <div class="terminal-prompt">
+                <span style="color:var(--accent-purple)">sys@evaluator:~$</span>
+                <span id="question-text" style="color:#fff;">{{ question.question }}</span>
+                <span class="terminal-cursor">█</span>
+            </div>
+            
+            <form id="interview-form" style="display:flex; flex-direction:column; gap:1.5rem; flex:1; margin-top:1rem;">
+                <div style="position:relative; width:100%;">
+                    <span style="position:absolute; left:12px; top:12px; color:var(--accent-cyan); font-family:monospace;">&gt;&gt;&gt;</span>
+                    <textarea id="answer-input" class="terminal-textarea" placeholder="Type or record your response here..." style="padding-left:45px;" required></textarea>
+                </div>
+                
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <!-- Dictate speech button -->
+                    <button type="button" id="voice-input-btn" class="voice-input-btn" title="Start Dictating (Voice)">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                    
+                    <button type="submit" id="submit-btn" class="btn-cyber">
+                        Submit Response <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- AJAX loader panel overlay -->
+<div id="loading-overlay" class="loader-overlay">
+    <div class="spinner-cyber"></div>
+    <h3 style="font-family:'Space Grotesk'; font-size:1.15rem; color:#fff;">Auditing Answer Correctness</h3>
+    <p style="font-size:0.85rem; color:var(--text-secondary);">Calculating vector indices and confidence ratios...</p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Handles interview session scripts -->
+<script src="{{ url_for('static', filename='js/interview.js') }}"></script>
+{% endblock %}

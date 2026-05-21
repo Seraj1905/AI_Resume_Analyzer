@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .auth-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        padding: 2rem 0;
+    }
+    .auth-card {
+        width: 100%;
+        max-width: 420px;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    .auth-header {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+</style>
+
+<div class="auth-container">
+    <div class="glass-panel auth-card">
+        <div class="auth-header">
+            <h2 style="font-family:'Space Grotesk'; font-size:1.75rem;">Initialize <span class="gradient-title">Session</span></h2>
+            <p style="color:var(--text-secondary); font-size:0.9rem;">Access your AI Career Auditing Workspace</p>
+        </div>
+        
+        <form action="{{ url_for('auth.login') }}" method="POST" style="display:flex; flex-direction:column; gap:1.25rem;">
+            <div class="form-group">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" name="email" id="email" class="form-control" placeholder="candidate@network.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password" class="form-label">Keyphrase (Password)</label>
+                <input type="password" name="password" id="password" class="form-control" placeholder="••••••••" required>
+            </div>
+            
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem;">
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="checkbox" name="remember" style="accent-color:var(--primary);">
+                    <span style="color:var(--text-secondary);">Remember Terminal</span>
+                </label>
+                <a href="#" onclick="alert('Demo feature: Please contact system admin for database resetting.'); return false;" style="color:var(--accent-cyan); text-decoration:none;">Reset Credentials</a>
+            </div>
+            
+            <button type="submit" class="btn-cyber" style="width:100%; margin-top:0.5rem;">
+                <i class="fa-solid fa-right-to-bracket"></i> Unlock Terminal
+            </button>
+        </form>
+        
+        <div style="text-align:center; font-size:0.875rem; color:var(--text-secondary); border-top:1px solid var(--border-color); padding-top:1rem; margin-top:0.5rem;">
+            New Candidate? <a href="{{ url_for('auth.register') }}" style="color:var(--accent-purple); text-decoration:none; font-weight:600;">Register Account</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

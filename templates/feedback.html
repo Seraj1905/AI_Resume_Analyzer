@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/interview.css') }}">
+<style>
+    .feedback-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    @media (max-width: 768px) {
+        .feedback-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    /* Interactive accordion cards for transcript answers */
+    .answer-card {
+        border-left: 4px solid var(--accent-purple);
+        background: rgba(255,255,255,0.02);
+        padding: 1.25rem;
+        border-radius: 4px;
+        margin-bottom: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; flex-wrap:wrap; gap:1.5rem;">
+    <div>
+        <span style="font-size:0.8rem; background:rgba(168,85,247,0.15); color:var(--accent-purple); padding:3px 10px; border-radius:12px; font-weight:600; text-transform:uppercase;">
+            Evaluation Report
+        </span>
+        <h1 style="font-family:'Space Grotesk'; font-size:2rem; margin-top:6px;">Mock Interview <span class="gradient-title">Audit Log</span></h1>
+        <p style="color:var(--text-secondary); font-size:0.95rem;">Review conceptual correctness and communications metrics.</p>
+    </div>
+    
+    <div style="display:flex; gap:10px;">
+        <a href="{{ url_for('interview.export_pdf', interview_id=interview.id) }}" class="btn-cyber">
+            <i class="fa-solid fa-file-pdf"></i> Download Report PDF
+        </a>
+        <a href="{{ url_for('interview.index') }}" class="btn-cyber-secondary">
+            <i class="fa-solid fa-circle-play"></i> Sim Another Session
+        </a>
+    </div>
+</div>
+
+<!-- Score gauge section -->
+<div style="display:grid; grid-template-columns: 1fr 2fr; gap:1.5rem; margin-bottom:2.5rem; align-items: stretch;">
+    <!-- Large average score -->
+    <div class="glass-panel" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:1rem;">
+        <div class="gauge-circle" style="width:120px; height:120px;">
+            <svg class="gauge-svg" width="120" height="120">
+                <circle class="gauge-track" cx="60" cy="60" r="50" style="stroke-width:10;"></circle>
+                <!-- SVG dash calculations: 2 * PI * r = 2 * 3.1415 * 50 = 314 -->
+                <circle class="gauge-fill" cx="60" cy="60" r="50" style="stroke-width:10; stroke-dasharray: 314; stroke-dashoffset: {{ 314 - (314 * interview.score / 100) }}; stroke:var(--accent-purple);"></circle>
+            </svg>
+            <div class="gauge-text" style="font-size:2rem;">{{ interview.score }}%</div>
+        </div>
+        <div>
+            <h3 style="font-size:1.15rem;">Composite Score</h3>
+            <p style="color:var(--text-secondary); font-size:0.85rem; margin-top:4px;">Average aggregate across all evaluation modules.</p>
+        </div>
+    </div>
+    
+    <!-- Three metrics gauges -->
+    <div class="glass-panel feedback-grid" style="align-items:center;">
+        <!-- Technical Score -->
+        <div class="gauge-wrapper">
+            <div class="gauge-circle">
+                <svg class="gauge-svg" width="100" height="100">
+                    <circle class="gauge-track" cx="50" cy="50" r="40"></circle>
+                    <circle class="gauge-fill" cx="50" cy="50" r="40" style="stroke-dasharray: 251; stroke-dashoffset: {{ 251 - (251 * feedback.technical_score / 100) }}; stroke:var(--accent-cyan);"></circle>
+                </svg>
+                <div class="gauge-text">{{ feedback.technical_score }}%</div>
+            </div>
+            <span style="font-size:0.85rem; font-weight:600; color:var(--text-secondary);">Technical Depth</span>
+        </div>
+        
+        <!-- Communication Score -->
+        <div class="gauge-wrapper">
+            <div class="gauge-circle">
+                <svg class="gauge-svg" width="100" height="100">
+                    <circle class="gauge-track" cx="50" cy="50" r="40"></circle>
+                    <circle class="gauge-fill" cx="50" cy="50" r="40" style="stroke-dasharray: 251; stroke-dashoffset: {{ 251 - (251 * feedback.communication_score / 100) }}; stroke:var(--accent-purple);"></circle>
+                </svg>
+                <div class="gauge-text">{{ feedback.communication_score }}%</div>
+            </div>
+            <span style="font-size:0.85rem; font-weight:600; color:var(--text-secondary);">Communication</span>
+        </div>
+        
+        <!-- Confidence Score -->
+        <div class="gauge-wrapper">
+            <div class="gauge-circle">
+                <svg class="gauge-svg" width="100" height="100">
+                    <circle class="gauge-track" cx="50" cy="50" r="40"></circle>
+                    <circle class="gauge-fill" cx="50" cy="50" r="40" style="stroke-dasharray: 251; stroke-dashoffset: {{ 251 - (251 * feedback.confidence_score / 100) }}; stroke:var(--accent-green);"></circle>
+                </svg>
+                <div class="gauge-text">{{ feedback.confidence_score }}%</div>
+            </div>
+            <span style="font-size:0.85rem; font-weight:600; color:var(--text-secondary);">Confidence Index</span>
+        </div>
+    </div>
+</div>
+
+<!-- Transcript Answer Cards -->
+<h2 style="font-family:'Space Grotesk'; font-size:1.4rem; margin-bottom:1.25rem;">Question &amp; Answer Transcript</h2>
+<div style="display:flex; flex-direction:column; gap:1rem; margin-bottom:3rem;">
+    {% for res in details %}
+        <div class="glass-panel answer-card">
+            <!-- Question text -->
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; border-bottom:1px solid rgba(255,255,255,0.06); padding-bottom:8px;">
+                <span style="font-weight:700; color:#fff; font-size:0.95rem;">Q: {{ res.question }}</span>
+                <span style="font-size:0.8rem; background:rgba(99,102,241,0.15); color:var(--primary); padding:2px 8px; border-radius:4px; font-weight:600;">
+                    Score: {{ res.scores.score }}%
+                </span>
+            </div>
+            
+            <!-- User answer -->
+            <div style="margin-top:5px;">
+                <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600; text-transform:uppercase;">Your Answer:</span>
+                <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.4; margin-top:2px;">{{ res.user_answer }}</p>
+            </div>
+            
+            <!-- Evaluator suggestion -->
+            <div>
+                <span style="font-size:0.8rem; color:var(--accent-cyan); font-weight:600; text-transform:uppercase;">Evaluator Feedback:</span>
+                <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.4; margin-top:2px;">{{ res.feedback }}</p>
+            </div>
+            
+            <!-- Model Answer -->
+            <div style="padding:0.75rem; background:rgba(255,255,255,0.01); border-radius:4px; border:1px solid rgba(255,255,255,0.03);">
+                <span style="font-size:0.8rem; color:var(--accent-purple); font-weight:600; text-transform:uppercase;">Ideal Solution Key Concepts:</span>
+                <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.4; margin-top:2px;">{{ res.model_answer }}</p>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

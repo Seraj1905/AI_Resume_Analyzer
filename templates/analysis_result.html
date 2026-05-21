@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+    .score-circle-container {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    .score-circle {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(99,102,241,0.2) 0%, rgba(6,9,19,0.5) 75%);
+        border: 4px solid var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 2.25rem;
+        font-weight: 800;
+        color: #fff;
+        box-shadow: var(--shadow-glow);
+        position: relative;
+    }
+    .score-circle.glow-green {
+        border-color: var(--accent-green);
+        box-shadow: 0 0 20px rgba(16,185,129,0.3);
+    }
+    .score-circle.glow-yellow {
+        border-color: #f59e0b;
+        box-shadow: 0 0 20px rgba(245,158,11,0.3);
+    }
+    .score-circle.glow-red {
+        border-color: var(--accent-red);
+        box-shadow: 0 0 20px rgba(239,68,68,0.3);
+    }
+    
+    /* Metrics details rows */
+    .metric-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.85rem 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .metric-row:last-child {
+        border-bottom: none;
+    }
+    
+    .rating-pill {
+        font-size: 0.75rem;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    .rating-pill.high { background: rgba(16,185,129,0.15); color: var(--accent-green); }
+    .rating-pill.mid { background: rgba(245,158,11,0.15); color: #f59e0b; }
+    .rating-pill.low { background: rgba(239,68,68,0.15); color: var(--accent-red); }
+</style>
+
+<div class="result-header">
+    <div>
+        <h1 style="font-family:'Space Grotesk'; font-size:2rem;">Resume <span class="gradient-title">Analysis Metrics</span></h1>
+        <p style="color:var(--text-secondary); font-size:0.95rem;">Review compatibility diagnostics and keyword checks.</p>
+    </div>
+    
+    <div style="display:flex; gap:10px;">
+        <a href="{{ url_for('resume.export_pdf', resume_id=resume.id) }}" class="btn-cyber">
+            <i class="fa-solid fa-file-pdf"></i> Export Report PDF
+        </a>
+        <a href="{{ url_for('resume.upload') }}" class="btn-cyber-secondary">
+            <i class="fa-solid fa-arrow-rotate-left"></i> Analyze Another
+        </a>
+    </div>
+</div>
+
+<!-- Score and Index Breakdown -->
+<div style="display:grid; grid-template-columns: 1fr 1.5fr; gap:1.5rem; margin-bottom:2rem; align-items: stretch;">
+    <!-- Score Card -->
+    <div class="glass-panel score-circle-container" style="justify-content:center; flex-direction:column; text-align:center;">
+        <div class="score-circle {% if resume.score >= 75 %}glow-green{% elif resume.score >= 50 %}glow-yellow{% else %}glow-red{% endif %}">
+            <span>{{ resume.score }}</span>
+        </div>
+        <div>
+            <h3 style="font-size:1.2rem;">ATS Score Index</h3>
+            <p style="color:var(--text-secondary); font-size:0.85rem; margin-top:4px; max-width:200px;">
+                {% if resume.score >= 75 %}
+                    Excellent compliance! Ready for submission.
+                {% elif resume.score >= 50 %}
+                    Moderate compliance. Apply formatting updates.
+                {% else %}
+                    Needs revision. Structure and details are missing.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+    
+    <!-- Detailed parameters -->
+    <div class="glass-panel" style="display:flex; flex-direction:column; justify-content:center;">
+        <h3 style="font-size:1.1rem; margin-bottom:1rem; display:flex; align-items:center; gap:8px;">
+            <i class="fa-solid fa-server" style="color:var(--primary);"></i> Diagnostic Breakdown
+        </h3>
+        
+        <div class="metric-row">
+            <div>
+                <span style="font-weight:600; font-size:0.95rem;">Skills Mapping Density</span>
+                <p style="font-size:0.75rem; color:var(--text-muted);">Matches in developer keyword databases</p>
+            </div>
+            <span class="rating-pill {% if details.skills_score >= 25 %}high{% elif details.skills_score >= 15 %}mid{% else %}low{% endif %}">
+                {{ details.skills_score }} / 35
+            </span>
+        </div>
+        
+        <div class="metric-row">
+            <div>
+                <span style="font-weight:600; font-size:0.95rem;">Document Structure Check</span>
+                <p style="font-size:0.75rem; color:var(--text-muted);">Detecting standard section headers</p>
+            </div>
+            <span class="rating-pill {% if details.structure_score >= 25 %}high{% elif details.structure_score >= 15 %}mid{% else %}low{% endif %}">
+                {{ details.structure_score }} / 30
+            </span>
+        </div>
+        
+        <div class="metric-row">
+            <div>
+                <span style="font-weight:600; font-size:0.95rem;">Formatting & Length Index</span>
+                <p style="font-size:0.75rem; color:var(--text-muted);">Verifying word density constraints</p>
+            </div>
+            <span class="rating-pill {% if details.formatting_score >= 12 %}high{% elif details.formatting_score >= 8 %}mid{% else %}low{% endif %}">
+                {{ details.formatting_score }} / 15
+            </span>
+        </div>
+        
+        <div class="metric-row">
+            <div>
+                <span style="font-weight:600; font-size:0.95rem;">Contact Information Check</span>
+                <p style="font-size:0.75rem; color:var(--text-muted);">Email, phone, and profile links check</p>
+            </div>
+            <span class="rating-pill {% if details.contact_score >= 15 %}high{% elif details.contact_score >= 10 %}mid{% else %}low{% endif %}">
+                {{ details.contact_score }} / 20
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Skills and Recommendations Grid -->
+<div style="display:grid; grid-template-columns:1.5fr 1fr; gap:1.5rem;">
+    <!-- Left Column: Identified and Missing Skills -->
+    <div style="display:flex; flex-direction:column; gap:1.5rem;">
+        <!-- Extracted Skills -->
+        <div class="glass-panel">
+            <h3 style="font-size:1.1rem; margin-bottom:1rem; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-circle-nodes" style="color:var(--accent-cyan)"></i> Extracted Skills ({{ skills_list|length }})
+            </h3>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                {% for skill in skills_list %}
+                    <span class="skill-badge"><i class="fa-solid fa-tag"></i> {{ skill }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Missing Skills Recommendation -->
+        <div class="glass-panel">
+            <h3 style="font-size:1.1rem; margin-bottom:1rem; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-triangle-exclamation" style="color:var(--accent-red)"></i> Recommended Skills to Incorporate
+            </h3>
+            {% if details.missing_skills %}
+                <p style="color:var(--text-secondary); font-size:0.85rem; margin-bottom:1rem;">We suggest adding these keywords based on your domain profiles to improve matching indices:</p>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    {% for ms in details.missing_skills %}
+                        <span class="skill-badge missing"><i class="fa-solid fa-circle-plus"></i> {{ ms }}</span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color:var(--text-muted); font-size:0.875rem;">Your resume already checks standard developer environment matrices.</p>
+            {% endif %}
+        </div>
+        
+        <!-- Job Recommendations -->
+        <div class="glass-panel">
+            <h3 style="font-size:1.1rem; margin-bottom:1rem; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-building-user" style="color:var(--accent-green)"></i> Matched Job Roles
+            </h3>
+            <div style="display:flex; flex-direction:column; gap:1rem;">
+                {% for job in recommended_jobs %}
+                    <div style="padding:1rem; border-left:4px solid var(--accent-cyan); background:rgba(255,255,255,0.02); border-radius:4px;" class="rec-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <span style="font-weight:600; font-size:0.95rem;">{{ job.title }}</span>
+                            <span style="font-size:0.8rem; background:rgba(16,185,129,0.15); color:var(--accent-green); padding:2px 8px; border-radius:4px; font-weight:600;">
+                                {{ job.score }}% Match
+                            </span>
+                        </div>
+                        <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.4;">{{ job.description }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Column: Improvements Suggestions -->
+    <div class="glass-panel">
+        <h3 style="font-size:1.1rem; margin-bottom:1.25rem; display:flex; align-items:center; gap:8px;">
+            <i class="fa-solid fa-pen-to-square" style="color:var(--accent-purple)"></i> Actionable Diagnostics
+        </h3>
+        
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:1.25rem;">
+            {% if details.suggestions %}
+                {% for sug in details.suggestions %}
+                    <li style="display:flex; gap:10px; font-size:0.875rem; line-height:1.45;">
+                        <i class="fa-solid fa-circle-arrow-right" style="color:var(--accent-purple); margin-top:3px; flex-shrink:0;"></i>
+                        <span style="color:var(--text-secondary)">{{ sug }}</span>
+                    </li>
+                {% endfor %}
+            {% else %}
+                <li style="display:flex; gap:10px; font-size:0.875rem; line-height:1.45;">
+                    <i class="fa-solid fa-circle-check" style="color:var(--accent-green); flex-shrink:0;"></i>
+                    <span style="color:var(--text-secondary)">Format complies perfectly with parser checks. No suggestions found.</span>
+                </li>
+            {% endif %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

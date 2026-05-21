@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .selection-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+        margin-bottom: 3rem;
+    }
+    .selection-card {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 2rem;
+        cursor: pointer;
+        position: relative;
+        text-align: center;
+        align-items: center;
+    }
+    .selection-card input[type="radio"] {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        accent-color: var(--primary);
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+    .icon-box {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 8px;
+    }
+</style>
+
+<div style="max-width: 800px; margin: 0 auto; width: 100%;">
+    <div style="text-align:center; margin-bottom:2rem;">
+        <h1 style="font-family:'Space Grotesk'; font-size:2rem;">Simulate <span class="gradient-title">AI Mock Interview</span></h1>
+        <p style="color:var(--text-secondary); font-size:0.95rem; margin-top:6px;">Practice custom questions. Answer via typing or speech, and review parsed feedback reports.</p>
+    </div>
+    
+    <form action="{{ url_for('interview.start') }}" method="POST">
+        <div class="selection-grid">
+            <!-- Technical Option -->
+            <label class="glass-panel selection-card">
+                <input type="radio" name="interview_type" value="Technical" checked />
+                <div class="icon-box" style="background:rgba(6,182,212,0.15); color:var(--accent-cyan); border:1px solid rgba(6,182,212,0.25);">
+                    <i class="fa-solid fa-code"></i>
+                </div>
+                <h3 style="font-size:1.2rem;">Technical Session</h3>
+                <p style="color:var(--text-secondary); font-size:0.85rem; line-height:1.4;">Focuses on data systems, REST APIs, databases, Git processes, and execution flows.</p>
+            </label>
+            
+            <!-- HR Option -->
+            <label class="glass-panel selection-card">
+                <input type="radio" name="interview_type" value="HR" />
+                <div class="icon-box" style="background:rgba(168,85,247,0.15); color:var(--accent-purple); border:1px solid rgba(168,85,247,0.25);">
+                    <i class="fa-solid fa-people-arrows"></i>
+                </div>
+                <h3 style="font-size:1.2rem;">HR & Behavioral</h3>
+                <p style="color:var(--text-secondary); font-size:0.85rem; line-height:1.4;">Focuses on leadership goals, conflicts resolution, STAR formats, and company fits.</p>
+            </label>
+            
+            <!-- General Option -->
+            <label class="glass-panel selection-card">
+                <input type="radio" name="interview_type" value="General" />
+                <div class="icon-box" style="background:rgba(16,185,129,0.15); color:var(--accent-green); border:1px solid rgba(16,185,129,0.25);">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <h3 style="font-size:1.2rem;">General / Combined</h3>
+                <p style="color:var(--text-secondary); font-size:0.85rem; line-height:1.4;">Mixed questions including Software Development Life Cycle (SDLC) pipelines and CI/CD parameters.</p>
+            </label>
+        </div>
+        
+        <!-- Rules / Instructions Card -->
+        <div class="glass-panel" style="margin-bottom:2rem; display:flex; flex-direction:column; gap:12px;">
+            <h3 style="font-size:1.05rem; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-circle-info" style="color:var(--primary);"></i> Simulation Settings
+            </h3>
+            
+            <ul style="font-size:0.85rem; color:var(--text-secondary); list-style:inside square; display:flex; flex-direction:column; gap:6px;">
+                <li>The session contains exactly <b>3 randomized questions</b>.</li>
+                <li>You will have <b>90 seconds</b> to answer each prompt before auto-submission occurs.</li>
+                <li>Speech transcription is supported. Click the microphone button to dictate.</li>
+                <li>Your submissions are scored immediately on technical accuracy, communication depth, and hesitance.</li>
+            </ul>
+        </div>
+        
+        <button type="submit" class="btn-cyber" style="width:100%;">
+            <i class="fa-solid fa-door-open"></i> Initialize Simulator
+        </button>
+    </form>
+</div>
+{% endblock %}
